@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PlantKart – Online Plant & Gardening Store{% endblock %}</title>
+  <meta name="description" content="PlantKart is a modern online plant store and gardening boutique offering healthy houseplants, succulents, perennials, and expert botanical care guides.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar-pk">
+    <div class="navbar-container">
+      <!-- Logo -->
+      <a href="{{ url_for('products.home') }}" class="brand-logo" id="nav-brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <span>PlantKart</span>
+      </a>
+
+      <!-- Search Bar -->
+      <form action="{{ url_for('products.catalog') }}" method="GET" class="nav-search-form" id="nav-search-form">
+        <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+        <input 
+          type="text" 
+          name="q" 
+          class="nav-search-input" 
+          placeholder="Search plants, care guides, or tags (e.g. Monstera, low-light, pet-safe)..."
+          value="{{ request.args.get('q', '') }}"
+          id="nav-search-input"
+        >
+      </form>
+
+      <!-- Nav Links & Cart -->
+      <ul class="nav-links">
+        <li>
+          <a href="{{ url_for('products.catalog') }}" class="nav-link-item" id="nav-plants-link">
+            <i class="fa-solid fa-seedling"></i> Browse Plants
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('products.plant_matcher') }}" class="nav-link-item" id="nav-matcher-link" style="color: var(--pk-mint); font-weight:700;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Plant Matcher
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('products.my_garden') }}" class="nav-link-item" id="nav-garden-link">
+            <i class="fa-solid fa-cloud-sun-rain"></i> My Garden
+          </a>
+        </li>
+
+        {% if current_user.id %}
+          <li>
+            <a href="{{ url_for('orders.order_history') }}" class="nav-link-item" id="nav-orders-link">
+              <i class="fa-solid fa-box"></i> Orders
+            </a>
+          </li>
+          <li>
+            <span class="nav-link-item" style="color: var(--pk-primary); font-weight:700;">
+              <i class="fa-solid fa-circle-user"></i> {{ current_user.name.split(' ')[0] }}
+            </span>
+          </li>
+          <li>
+            <a href="{{ url_for('auth.logout') }}" class="nav-link-item" style="color: #c92a2a;" id="nav-logout-btn">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+          </li>
+        {% else %}
+          <li>
+            <a href="{{ url_for('auth.login') }}" class="nav-link-item" id="nav-login-btn">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- Shopping Cart Pill -->
+        <li>
+          <a href="{{ url_for('orders.view_cart') }}" class="cart-pill-btn" id="nav-cart-btn">
+            <i class="fa-solid fa-bag-shopping"></i> Cart
+            <span class="cart-counter" id="cart-counter-badge">{{ cart_count }}</span>
+          </a>
+        </li>
+
+        <!-- Admin Portal Link -->
+        <li>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn-admin-nav" style="background:var(--pk-primary); color:#fff;" id="nav-admin-dashboard-btn">
+              <i class="fa-solid fa-shield-halved"></i> Admin
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.admin_login') }}" class="btn-admin-nav" id="nav-admin-login-btn">
+              <i class="fa-solid fa-lock"></i> Admin
+            </a>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="main-wrapper">
+    <!-- Flash Messages Container -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="alert-pk {{ category }}">
+              <span>{{ message }}</span>
+              <button onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-size:1.1rem; color:inherit;">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Botanical Footer with Academic Documentation Links -->
+  <footer class="footer-pk">
+    <div class="footer-container">
+      <div>
+        <div class="brand-logo" style="color:#ffffff; margin-bottom:12px;">
+          <div class="brand-icon" style="background:#52b788; color:#1b4332;"><i class="fa-solid fa-leaf"></i></div>
+          <span>PlantKart</span>
+        </div>
+        <p style="font-size:0.88rem; color:#b7e4c7; line-height:1.6; margin-bottom:16px;">
+          Premium Online Plant & Gardening Nursery with doorstep delivery and botanical care intelligence.
+        </p>
+        <div style="font-size:0.82rem; color:#74c69d;">
+          <i class="fa-solid fa-shield-heart"></i> 100% Healthy Plant Arrival Guarantee
+        </div>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Interactive Features</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('products.plant_matcher') }}">🌿 Botanical Plant Matcher</a></li>
+          <li><a href="{{ url_for('products.my_garden') }}">🌱 My Virtual Garden Tracker</a></li>
+          <li><a href="{{ url_for('products.catalog', tag='pet-safe') }}">🐾 Pet-Safe Plants</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Quick Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('products.catalog') }}">Full Plant Catalog</a></li>
+          <li><a href="{{ url_for('orders.view_cart') }}">My Shopping Cart</a></li>
+          <li><a href="{{ url_for('orders.order_history') }}">Track Orders</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Customer / Demo Login</a></li>
+          <li><a href="{{ url_for('auth.admin_login') }}">Admin Console</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Polyglot Architecture</h4>
+        <div style="background: rgba(255,255,255,0.08); padding:14px; border-radius:10px; font-size:0.82rem; border:1px solid rgba(82,183,136,0.3);">
+          <strong style="color:#d8f3dc; display:block; margin-bottom:4px;"><i class="fa-solid fa-database"></i> MySQL Relational:</strong>
+          Customers, Categories, Prices, Stock, Orders, Line Items, Payments.
+          <hr style="border:none; border-top:1px solid rgba(255,255,255,0.15); margin:8px 0;">
+          <strong style="color:#faedcd; display:block; margin-bottom:4px;"><i class="fa-solid fa-leaf"></i> MongoDB Documents:</strong>
+          Botanical Care Guides, Sunlight, Watering, Soil Blends, Embedded Reviews.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>&copy; 2026 PlantKart – Advanced Database Technology Mini-Project.</div>
+      <div>Powered by MySQL 8.0 & MongoDB 8.3 with Python Flask</div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

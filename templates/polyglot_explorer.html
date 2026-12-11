@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Polyglot Query Inspector – PlantKart ADBT{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 28px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div>
+      <span class="badge-chip category" style="background: var(--pk-primary); font-size:0.8rem; padding: 4px 14px;">
+        <i class="fa-solid fa-microchip"></i> Academic ADBT Demonstration Tool
+      </span>
+      <h1 style="font-size: 2.2rem; margin: 8px 0 4px;">Live Polyglot Query Inspector</h1>
+      <p style="color: var(--pk-text-muted); font-size: 0.95rem;">
+        Inspect real-time SQL and NoSQL execution, document payloads, and in-memory synthesis.
+      </p>
+    </div>
+
+    <!-- Product Selector -->
+    <form action="{{ url_for('products.polyglot_explorer') }}" method="GET" style="display:flex; align-items:center; gap:10px;">
+      <label for="pid" style="font-weight:700; font-size:0.9rem;">Select Plant Entity:</label>
+      <select name="pid" id="pid" onchange="this.form.submit()" class="form-control-pk" style="width:auto; padding:8px 16px;">
+        {% for p in all_products %}
+          <option value="{{ p.product_id }}" {% if p.product_id == selected_id %}selected{% endif %}>
+            #{{ p.product_id }} – {{ p.product_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<!-- Latency & Timing Benchmark Strip -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--pk-shadow-sm);">
+    <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">MySQL Query Latency</div>
+    <div style="font-size: 1.6rem; font-weight: 800; color: #2d6a4f;">{{ "%.2f"|format(sql_time) }} ms</div>
+    <div style="font-size: 0.78rem; color: var(--pk-text-muted);">Indexed PK Lookup (products)</div>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--pk-shadow-sm);">
+    <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">MongoDB Document Latency</div>
+    <div style="font-size: 1.6rem; font-weight: 800; color: #8c531b;">{{ "%.2f"|format(mongo_time) }} ms</div>
+    <div style="font-size: 0.78rem; color: var(--pk-text-muted);">B-Tree Index (`product_id: 1`)</div>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--pk-shadow-sm);">
+    <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">Synthesis Overhead</div>
+    <div style="font-size: 1.6rem; font-weight: 800; color: var(--pk-primary);">{{ "%.2f"|format(total_time) }} ms</div>
+    <div style="font-size: 0.78rem; color: var(--pk-text-muted);">In-Memory Object Construction</div>
+  </div>
+</div>
+
+<!-- Dual Database Side-by-Side Live Visualizer -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 36px;">
+
+  <!-- MySQL Container -->
+  <div style="background: #ffffff; border: 2px solid #2d6a4f; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--pk-shadow-md);">
+    <div style="background: #2d6a4f; color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;">
+      <strong><i class="fa-solid fa-database"></i> 1. MySQL Relational Record</strong>
+      <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">Table: `products` + `categories`</span>
+    </div>
+    <div style="padding: 16px;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); margin-bottom: 6px;">Executed SQL Prepared Statement:</div>
+      <pre style="background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; font-size: 0.8rem; overflow-x: auto; margin-bottom: 16px;"><code>SELECT p.product_id, p.product_name, p.price, p.stock, p.status,
+       c.category_id, c.category_name, i.quantity_available
+FROM products p
+JOIN categories c ON p.category_id = c.category_id
+LEFT JOIN inventory i ON p.product_id = i.product_id
+WHERE p.product_id = {{ selected_id }};</code></pre>
+
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); margin-bottom: 6px;">MySQL Returned Dictionary:</div>
+      <pre style="background: #f8faf8; border: 1px solid var(--pk-border); padding: 12px; border-radius: 8px; font-size: 0.82rem; overflow-x: auto;"><code>{{ raw_sql|tojson(indent=2) }}</code></pre>
+    </div>
+  </div>
+
+  <!-- MongoDB Container -->
+  <div style="background: #ffffff; border: 2px solid #8c531b; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--pk-shadow-md);">
+    <div style="background: #8c531b; color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;">
+      <strong><i class="fa-solid fa-leaf"></i> 2. MongoDB Document Object</strong>
+      <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">Collection: `plant_details`</span>
+    </div>
+    <div style="padding: 16px;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); margin-bottom: 6px;">Executed PyMongo Query:</div>
+      <pre style="background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; font-size: 0.8rem; overflow-x: auto; margin-bottom: 16px;"><code>db.plant_details.findOne({ "product_id": {{ selected_id }} })</code></pre>
+
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); margin-bottom: 6px;">MongoDB JSON Document (with embedded reviews):</div>
+      <pre style="background: #fffbf5; border: 1px solid #faedcd; padding: 12px; border-radius: 8px; font-size: 0.82rem; overflow-x: auto; max-height: 250px;"><code>{{ raw_mongo|tojson(indent=2) }}</code></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- Synthesized Output -->
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--pk-shadow-md);">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h3 style="font-size: 1.2rem; color: var(--pk-primary);">
+      <i class="fa-solid fa-code-merge"></i> 3. Unified In-Memory Synthesized Entity (Python Middleware)
+    </h3>
+    <a href="{{ url_for('products.details', product_id=selected_id) }}" class="btn-add-cart-mini" style="text-decoration:none;">
+      View Live Product Page &rarr;
+    </a>
+  </div>
+  <pre style="background: #1a2e22; color: #74c69d; padding: 16px; border-radius: 10px; font-size: 0.85rem; overflow-x: auto;"><code>{{ synthesized|tojson(indent=2) }}</code></pre>
+</div>
+
+{% endblock %}

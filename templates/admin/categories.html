@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Categories – PlantKart Admin{% endblock %}
+
+{% block content %}
+
+<!-- Admin Nav Bar -->
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 14px 24px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-sm);">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span style="font-weight: 800; color: var(--pk-primary); font-size: 1.1rem;">
+      <i class="fa-solid fa-shield-halved"></i> Admin Console
+    </span>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-admin-nav">Dashboard</a>
+    <a href="{{ url_for('admin.products') }}" class="btn-admin-nav">Products</a>
+    <a href="{{ url_for('admin.inventory') }}" class="btn-admin-nav">Inventory</a>
+    <a href="{{ url_for('admin.categories') }}" class="btn-pk-dark" style="font-size: 0.85rem; padding: 6px 14px;">Categories</a>
+    <a href="{{ url_for('admin.orders') }}" class="btn-admin-nav">Orders</a>
+    <a href="{{ url_for('admin.customers') }}" class="btn-admin-nav">Customers</a>
+    <a href="{{ url_for('admin.payments') }}" class="btn-admin-nav">Payments</a>
+    <a href="{{ url_for('admin.reviews') }}" class="btn-admin-nav">Reviews</a>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start;">
+
+  <!-- Categories Table -->
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);">
+    <div style="padding: 20px 24px; border-bottom: 1px solid var(--pk-border);">
+      <h2 style="font-size: 1.4rem;">Product Categories (MySQL: `categories` table)</h2>
+    </div>
+
+    <table class="pk-table" style="margin-bottom:0;">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Total Plants</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+          <tr>
+            <td><code>#{{ cat.category_id }}</code></td>
+            <td><strong>{{ cat.category_name }}</strong></td>
+            <td style="font-size: 0.88rem; color: var(--pk-text-muted);">{{ cat.description }}</td>
+            <td>
+              <span class="badge-chip category">{{ cat.product_count }} items</span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Category Form -->
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
+    <h3 style="font-size: 1.15rem; margin-bottom: 16px; color: var(--pk-primary);">
+      <i class="fa-solid fa-plus-circle"></i> Create Category
+    </h3>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        <input type="text" name="category_name" class="form-control-pk" placeholder="e.g. Bonsai & Miniatures" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" rows="3" class="form-control-pk" placeholder="Category purpose..."></textarea>
+      </div>
+
+      <button type="submit" class="btn-pk-primary" style="width: 100%; justify-content: center;">
+        <i class="fa-solid fa-save"></i> Save Category in MySQL
+      </button>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

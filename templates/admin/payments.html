@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Payments Ledger – PlantKart Admin{% endblock %}
+
+{% block content %}
+
+<!-- Admin Nav Bar -->
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 14px 24px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-sm);">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span style="font-weight: 800; color: var(--pk-primary); font-size: 1.1rem;">
+      <i class="fa-solid fa-shield-halved"></i> Admin Console
+    </span>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-admin-nav">Dashboard</a>
+    <a href="{{ url_for('admin.products') }}" class="btn-admin-nav">Products</a>
+    <a href="{{ url_for('admin.inventory') }}" class="btn-admin-nav">Inventory</a>
+    <a href="{{ url_for('admin.categories') }}" class="btn-admin-nav">Categories</a>
+    <a href="{{ url_for('admin.orders') }}" class="btn-admin-nav">Orders</a>
+    <a href="{{ url_for('admin.customers') }}" class="btn-admin-nav">Customers</a>
+    <a href="{{ url_for('admin.payments') }}" class="btn-pk-dark" style="font-size: 0.85rem; padding: 6px 14px;">Payments</a>
+    <a href="{{ url_for('admin.reviews') }}" class="btn-admin-nav">Reviews</a>
+  </div>
+</div>
+
+<div style="margin-bottom: 24px;">
+  <h1 style="font-size: 1.8rem; margin-bottom: 6px;">Financial Payments & Transactions</h1>
+  <p style="color: var(--pk-text-muted); font-size: 0.92rem;">
+    Payment logs and audit references recorded in MySQL (`payments` table).
+  </p>
+</div>
+
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);">
+  <table class="pk-table" style="margin-bottom:0;">
+    <thead>
+      <tr>
+        <th>Payment ID</th>
+        <th>Order Ref</th>
+        <th>Customer</th>
+        <th>Payment Date</th>
+        <th>Method</th>
+        <th>Transaction Reference</th>
+        <th>Amount</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in payments %}
+        <tr>
+          <td><code>#PAY-{{ p.payment_id }}</code></td>
+          <td><a href="{{ url_for('admin.orders') }}" style="font-weight: 700;">#{{ p.order_id }}</a></td>
+          <td><strong>{{ p.customer_name }}</strong></td>
+          <td style="font-size: 0.85rem;">{{ p.payment_date }}</td>
+          <td><span style="text-transform: uppercase; font-weight: 600;">{{ p.payment_method }}</span></td>
+          <td><code style="font-size: 0.85rem;">{{ p.transaction_ref or 'N/A' }}</code></td>
+          <td style="font-weight: 700; color: var(--pk-primary);">₹{{ "%.2f"|format(p.amount) }}</td>
+          <td>
+            <span class="badge-chip" style="{% if p.payment_status == 'completed' %}background:#d8f3dc; color:#1b4332;{% else %}background:#fff3bf; color:#854d0e;{% endif %} font-size:0.75rem;">
+              {{ p.payment_status|upper }}
+            </span>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

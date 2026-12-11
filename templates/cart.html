@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart – PlantKart{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 24px;">
+  <h1 style="font-size: 2rem; margin-bottom: 6px;"><i class="fa-solid fa-bag-shopping"></i> Your Shopping Cart</h1>
+  <p style="color: var(--pk-text-muted); font-size: 0.95rem;">Review items and proceed to transactional checkout.</p>
+</div>
+
+{% if cart_items %}
+  <div style="display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start;">
+
+    <!-- Items Table Form -->
+    <form action="{{ url_for('orders.update_cart') }}" method="POST" id="cart-form">
+      <table class="pk-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Unit Price</th>
+            <th style="width: 120px;">Quantity</th>
+            <th>Subtotal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart_items %}
+            <tr id="cart-row-{{ item.product_id }}">
+              <td>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; background:#f4f6f4;">
+                  <div>
+                    <a href="{{ url_for('products.details', product_id=item.product_id) }}" style="font-weight: 700; color: var(--pk-primary); display: block;">
+                      {{ item.product_name }}
+                    </a>
+                    <span style="font-size: 0.78rem; color: var(--pk-text-muted);">ID: {{ item.product_id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ item.category_name }}</td>
+              <td style="font-weight: 600;">₹{{ "%.2f"|format(item.price) }}</td>
+              <td>
+                <input 
+                  type="number" 
+                  name="qty_{{ item.product_id }}" 
+                  value="{{ item.quantity }}" 
+                  min="1" 
+                  max="{{ item.stock }}"
+                  class="form-control-pk" 
+                  style="padding: 6px; text-align: center;"
+                >
+              </td>
+              <td style="font-weight: 700; color: var(--pk-primary);">₹{{ "%.2f"|format(item.subtotal) }}</td>
+              <td>
+                <a href="{{ url_for('orders.remove_from_cart', product_id=item.product_id) }}" style="color: #c92a2a; font-size: 0.9rem;" title="Remove">
+                  <i class="fa-solid fa-trash"></i>
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="{{ url_for('products.catalog') }}" class="btn-pk-outline" style="color: var(--pk-primary); border-color: var(--pk-primary);">
+          <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+        </a>
+        <button type="submit" class="btn-pk-dark">
+          <i class="fa-solid fa-arrows-rotate"></i> Update Cart Quantities
+        </button>
+      </div>
+    </form>
+
+    <!-- Order Summary Card -->
+    <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
+      <h3 style="font-size: 1.2rem; margin-bottom: 16px; border-bottom: 1px solid var(--pk-border); padding-bottom: 10px;">
+        Order Summary
+      </h3>
+
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.92rem;">
+        <span style="color: var(--pk-text-muted);">Cart Subtotal:</span>
+        <span style="font-weight: 600;">₹{{ "%.2f"|format(total_amount) }}</span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.92rem;">
+        <span style="color: var(--pk-text-muted);">Eco Plant Packaging:</span>
+        <span style="color: var(--pk-primary-light); font-weight: 600;">FREE</span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.92rem;">
+        <span style="color: var(--pk-text-muted);">Standard Delivery:</span>
+        <span style="color: var(--pk-primary-light); font-weight: 600;">FREE</span>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--pk-border); margin: 16px 0;">
+
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px;">
+        <span style="font-size: 1.1rem; font-weight: 700;">Total Amount:</span>
+        <span style="font-size: 1.6rem; font-weight: 800; color: var(--pk-primary); font-family: var(--font-heading);">
+          ₹{{ "%.2f"|format(total_amount) }}
+        </span>
+      </div>
+
+      <a href="{{ url_for('orders.checkout') }}" class="btn-pk-primary" style="width: 100%; justify-content: center; padding: 14px;" id="btn-proceed-checkout">
+        <i class="fa-solid fa-shield-check"></i> Proceed to Checkout
+      </a>
+
+      <div style="margin-top: 16px; font-size: 0.78rem; color: var(--pk-text-muted); text-align: center;">
+        <i class="fa-solid fa-lock"></i> Encrypted ACID Transaction Checkout
+      </div>
+    </div>
+
+  </div>
+{% else %}
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 48px 24px; text-align: center; max-width: 600px; margin: 40px auto;">
+    <i class="fa-solid fa-cart-shopping" style="font-size: 3.5rem; color: var(--pk-mint); margin-bottom: 18px;"></i>
+    <h2 style="margin-bottom: 8px;">Your shopping cart is empty</h2>
+    <p style="color: var(--pk-text-muted); margin-bottom: 24px;">Looks like you haven't added any fresh plants or supplies to your cart yet.</p>
+    <a href="{{ url_for('products.catalog') }}" class="btn-pk-primary">
+      <i class="fa-solid fa-seedling"></i> Browse Catalog
+    </a>
+  </div>
+{% endif %}
+
+{% endblock %}

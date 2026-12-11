@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Reviews – PlantKart Admin{% endblock %}
+
+{% block content %}
+
+<!-- Admin Nav Bar -->
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 14px 24px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-sm);">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span style="font-weight: 800; color: var(--pk-primary); font-size: 1.1rem;">
+      <i class="fa-solid fa-shield-halved"></i> Admin Console
+    </span>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-admin-nav">Dashboard</a>
+    <a href="{{ url_for('admin.products') }}" class="btn-admin-nav">Products</a>
+    <a href="{{ url_for('admin.inventory') }}" class="btn-admin-nav">Inventory</a>
+    <a href="{{ url_for('admin.categories') }}" class="btn-admin-nav">Categories</a>
+    <a href="{{ url_for('admin.orders') }}" class="btn-admin-nav">Orders</a>
+    <a href="{{ url_for('admin.customers') }}" class="btn-admin-nav">Customers</a>
+    <a href="{{ url_for('admin.payments') }}" class="btn-admin-nav">Payments</a>
+    <a href="{{ url_for('admin.reviews') }}" class="btn-pk-dark" style="font-size: 0.85rem; padding: 6px 14px;">Reviews</a>
+  </div>
+</div>
+
+<div style="margin-bottom: 24px;">
+  <span class="db-badge-tag mongo">
+    <i class="fa-solid fa-leaf"></i> MongoDB Collection: `plant_details.reviews`
+  </span>
+  <h1 style="font-size: 1.8rem; margin: 8px 0 6px;">Customer Reviews & Feedback</h1>
+  <p style="color: var(--pk-text-muted); font-size: 0.92rem;">
+    Semi-structured feedback stored as embedded documents inside MongoDB plant detail documents.
+  </p>
+</div>
+
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);">
+  <table class="pk-table" style="margin-bottom:0;">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Reviewer</th>
+        <th>Rating</th>
+        <th>Comment</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rev in reviews %}
+        <tr>
+          <td>
+            <a href="{{ url_for('products.details', product_id=rev.product_id) }}" style="font-weight: 700;">
+              {{ rev.product_name }}
+            </a>
+            <span style="font-size:0.75rem; color:var(--pk-text-muted); display:block;">ID: {{ rev.product_id }}</span>
+          </td>
+          <td><strong>{{ rev.customer_name }}</strong></td>
+          <td style="font-weight: 700; color: #f4a261;">
+            ⭐ {{ "%.1f"|format(rev.rating) }}
+          </td>
+          <td style="font-size: 0.9rem; max-width: 380px;">"{{ rev.comment }}"</td>
+          <td style="font-size: 0.82rem; color: var(--pk-text-muted);">
+            {{ rev.review_date[:10] if rev.review_date is string else rev.review_date }}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Register – PlantKart{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 580px; margin: 30px auto;">
+  
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-sm);">
+    
+    <div style="text-align: center; margin-bottom: 28px;">
+      <div class="brand-icon" style="margin: 0 auto 12px; width: 48px; height: 48px; font-size: 1.5rem;">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h1 style="font-size: 1.6rem; margin-bottom: 6px;">Create an Account</h1>
+      <p style="color: var(--pk-text-muted); font-size: 0.9rem;">Join the PlantKart green community</p>
+    </div>
+
+    <!-- Register Form -->
+    <form action="{{ url_for('auth.register') }}" method="POST">
+      
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" name="name" class="form-control-pk" placeholder="e.g. Diya Sengupta" value="{{ name or '' }}" required autofocus id="reg-name-input">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input type="email" name="email" class="form-control-pk" placeholder="e.g. diya.s@example.com" value="{{ email or '' }}" required id="reg-email-input">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="form-control-pk" placeholder="Create password" required id="reg-password-input">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" name="phone" class="form-control-pk" placeholder="+91 9876543210" value="{{ phone or '' }}" required id="reg-phone-input">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Delivery Address *</label>
+        <textarea name="address" rows="3" class="form-control-pk" placeholder="House/Flat No, Street, City, State - PIN" required id="reg-address-input">{{ address or '' }}</textarea>
+      </div>
+
+      <button type="submit" class="btn-pk-primary" style="width: 100%; justify-content: center; padding: 13px; margin-top: 8px;" id="reg-submit-btn">
+        <i class="fa-solid fa-seedling"></i> Register & Create Account
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px; font-size: 0.9rem;">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="font-weight: 700;">Sign In</a>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

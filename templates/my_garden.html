@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}My Virtual Garden – PlantKart Care Tracker{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:28px;">
+  <div>
+    <span class="badge-chip pet-safe" style="font-size:0.8rem; padding:4px 12px;">
+      <i class="fa-solid fa-seedling"></i> Personal Care Companion
+    </span>
+    <h1 style="font-size:2.2rem; margin:8px 0 4px;">My Virtual Garden</h1>
+    <p style="color:var(--pk-text-muted); font-size:0.95rem;">
+      Track watering cycles, seasonal care needs, and maintenance routines for your adopted plants.
+    </p>
+  </div>
+
+  <a href="{{ url_for('products.catalog') }}" class="btn-pk-primary">
+    <i class="fa-solid fa-plus"></i> Add Plants to Garden
+  </a>
+</div>
+
+<!-- Garden Grid (Hydrated by JavaScript from Local Storage) -->
+<div id="garden-plants-grid" class="product-grid">
+  <!-- JavaScript populates saved plants -->
+</div>
+
+{% endblock %}

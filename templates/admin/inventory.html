@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Inventory – PlantKart Admin{% endblock %}
+
+{% block content %}
+
+<!-- Admin Nav Bar -->
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 14px 24px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-sm);">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span style="font-weight: 800; color: var(--pk-primary); font-size: 1.1rem;">
+      <i class="fa-solid fa-shield-halved"></i> Admin Console
+    </span>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-admin-nav">Dashboard</a>
+    <a href="{{ url_for('admin.products') }}" class="btn-admin-nav">Products</a>
+    <a href="{{ url_for('admin.inventory') }}" class="btn-pk-dark" style="font-size: 0.85rem; padding: 6px 14px;">Inventory</a>
+    <a href="{{ url_for('admin.categories') }}" class="btn-admin-nav">Categories</a>
+    <a href="{{ url_for('admin.orders') }}" class="btn-admin-nav">Orders</a>
+    <a href="{{ url_for('admin.customers') }}" class="btn-admin-nav">Customers</a>
+    <a href="{{ url_for('admin.payments') }}" class="btn-admin-nav">Payments</a>
+    <a href="{{ url_for('admin.reviews') }}" class="btn-admin-nav">Reviews</a>
+  </div>
+</div>
+
+<div style="margin-bottom: 24px;">
+  <h1 style="font-size: 1.8rem; margin-bottom: 6px;">Warehouse Inventory Management</h1>
+  <p style="color: var(--pk-text-muted); font-size: 0.92rem;">
+    Real-time warehouse stock synchronization in MySQL (`inventory` and `products` tables).
+  </p>
+</div>
+
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);">
+  <table class="pk-table" style="margin-bottom:0;">
+    <thead>
+      <tr>
+        <th>Product ID</th>
+        <th>Product Name</th>
+        <th>Category</th>
+        <th>Stock Status</th>
+        <th>Available Quantity</th>
+        <th>Last Inventory Audit</th>
+        <th>Quick Restock Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in inventory %}
+        <tr>
+          <td><code>#{{ item.product_id }}</code></td>
+          <td><strong>{{ item.product_name }}</strong></td>
+          <td>{{ item.category_name }}</td>
+          <td>
+            <span class="badge-chip {% if item.stock <= 0 %}low-stock{% elif item.stock <= 10 %}low-stock{% else %}pet-safe{% endif %}">
+              {{ item.status|replace('_', ' ')|upper }}
+            </span>
+          </td>
+          <td style="font-size: 1.1rem; font-weight: 700; color: var(--pk-primary);">
+            {{ item.stock }} units
+          </td>
+          <td style="font-size: 0.82rem; color: var(--pk-text-muted);">
+            {{ item.last_updated }}
+          </td>
+          <td>
+            <form action="{{ url_for('admin.inventory') }}" method="POST" style="display: flex; gap: 6px; align-items: center;">
+              <input type="hidden" name="product_id" value="{{ item.product_id }}">
+              <input type="number" name="quantity" value="{{ item.stock }}" min="0" class="form-control-pk" style="width: 80px; padding: 4px 8px; text-align: center;">
+              <button type="submit" class="btn-add-cart-mini" style="padding: 6px 12px;">Update</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

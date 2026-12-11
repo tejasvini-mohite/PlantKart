@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders – PlantKart{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 24px;">
+  <h1 style="font-size: 2rem; margin-bottom: 6px;"><i class="fa-solid fa-clock-rotate-left"></i> My Orders</h1>
+  <p style="color: var(--pk-text-muted); font-size: 0.95rem;">Track your plant shipments and view purchase history.</p>
+</div>
+
+{% if orders %}
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    {% for o in orders %}
+      <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--pk-border); padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 1.1rem; font-weight: 700; color: var(--pk-primary);">Order #{{ o.order_id }}</span>
+            <span style="color: var(--pk-text-muted); font-size: 0.85rem; margin-left: 10px;">{{ o.order_date }}</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <!-- Order Status Badge -->
+            <span class="badge-chip" style="{% if o.order_status == 'delivered' %}background:#d8f3dc; color:#1b4332;{% elif o.order_status == 'shipped' %}background:#e3fafc; color:#0c8599;{% elif o.order_status == 'confirmed' %}background:#faedcd; color:#8c531b;{% else %}background:#fff3bf; color:#854d0e;{% endif %} font-size:0.8rem; padding: 4px 12px;">
+              <i class="fa-solid fa-truck-fast"></i> {{ (o.order_status or 'PENDING')|upper }}
+            </span>
+
+            <span style="font-weight: 800; font-size: 1.2rem; color: var(--pk-primary);">
+              ₹{{ "%.2f"|format(o.total_amount|float if o.total_amount is not none else 0.0) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Items in this order -->
+        <div style="margin-bottom: 14px;">
+          <strong style="font-size: 0.85rem; color: var(--pk-text-muted); text-transform: uppercase;">Items Ordered:</strong>
+          <ul style="list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+            {% for itm in (o.order_items or o.items_list or []) %}
+              <li style="font-size: 0.92rem; display: flex; justify-content: space-between;">
+                <span>
+                  <a href="{{ url_for('products.details', product_id=itm.product_id) }}" style="font-weight: 600;">{{ itm.product_name }}</a>
+                  &times; {{ itm.quantity }}
+                </span>
+                <span style="color: var(--pk-text-muted);">₹{{ "%.2f"|format(itm.subtotal|float if itm.subtotal is not none else 0.0) }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div style="font-size: 0.82rem; color: var(--pk-text-muted); border-top: 1px dashed var(--pk-border); padding-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <span>Shipped to: <em>{{ o.shipping_address }}</em></span>
+          <span>Payment: <strong>{{ (o.payment_method or 'UPI')|upper }} ({{ o.payment_status or 'completed' }})</strong></span>
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 48px 24px; text-align: center; max-width: 600px; margin: 40px auto;">
+    <i class="fa-solid fa-box-open" style="font-size: 3rem; color: var(--pk-mint); margin-bottom: 16px;"></i>
+    <h3 style="margin-bottom: 8px;">No orders found</h3>
+    <p style="color: var(--pk-text-muted); margin-bottom: 24px;">You haven't placed any orders yet.</p>
+    <a href="{{ url_for('products.catalog') }}" class="btn-pk-primary">Browse Catalog & Order Now</a>
+  </div>
+{% endif %}
+
+{% endblock %}

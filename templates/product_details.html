@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ plant.product_name }} – PlantKart Botanical Details{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumbs -->
+<div style="margin-bottom: 20px; font-size: 0.88rem; color: var(--pk-text-muted);">
+  <a href="{{ url_for('products.home') }}">Home</a> &gt; 
+  <a href="{{ url_for('products.catalog', category=plant.category_id) }}">{{ plant.category_name }}</a> &gt; 
+  <span style="color: var(--pk-primary); font-weight: 600;">{{ plant.product_name }}</span>
+</div>
+
+<!-- Split Polyglot View Layout -->
+<div class="details-split-grid" style="margin-bottom: 48px;">
+
+  <!-- Left: Botanical Gallery & Pedestal -->
+  <div>
+    <div class="product-gallery-card tilt-3d" id="product-pedestal">
+      <img src="{{ plant.image_url }}" alt="{{ plant.product_name }}" id="main-product-img">
+      <div class="product-badge-chips">
+        <span class="badge-chip category">{{ plant.category_name }}</span>
+        {% if plant.pet_safe %}
+          <span class="badge-chip pet-safe"><i class="fa-solid fa-shield-cat"></i> Pet Safe</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Interactive Garden Action -->
+    <div style="margin-top: 16px;">
+      <button 
+        type="button" 
+        onclick="addToGarden({{ plant.product_id }}, '{{ plant.product_name }}', '{{ plant.watering }}', '{{ plant.image_url }}')" 
+        class="btn-pk-outline" 
+        style="width: 100%; color: var(--pk-primary); border-color: var(--pk-forest); justify-content: center; font-size: 0.92rem; padding: 12px;">
+        <i class="fa-solid fa-seedling" style="color: var(--pk-mint);"></i> Add to My Virtual Garden Tracker
+      </button>
+    </div>
+  </div>
+
+  <!-- Right: Commercial Pricing (MySQL) & Care Specs (MongoDB) -->
+  <div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <span style="font-size: 0.88rem; font-weight: 700; color: var(--pk-mint-light); text-transform: uppercase;">
+        {{ plant.plant_type }}
+      </span>
+      <div class="rating-stars" style="font-size: 1rem;">
+        ⭐ {{ "%.1f"|format(plant.average_rating) }} ({{ plant.reviews|length }} reviews)
+      </div>
+    </div>
+
+    <h1 style="font-size: 2.3rem; margin-bottom: 12px;">{{ plant.product_name }}</h1>
+
+    <div style="font-size: 1.8rem; font-weight: 800; color: var(--pk-primary); margin-bottom: 16px;">
+      ₹{{ "%.2f"|format(plant.price) }}
+    </div>
+
+    <p style="color: var(--pk-text-muted); font-size: 0.96rem; line-height: 1.7; margin-bottom: 24px;">
+      {{ plant.description }}
+    </p>
+
+    <!-- Add to Cart & Buy Box -->
+    <div style="background: #ffffff; border: 1.5px solid var(--pk-border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--pk-shadow-sm); margin-bottom: 28px;">
+      <form action="{{ url_for('orders.add_to_cart', product_id=plant.product_id) }}" method="POST" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="qty_input" style="font-weight: 700; font-size: 0.9rem;">Qty:</label>
+          <input 
+            type="number" 
+            name="quantity" 
+            id="qty_input" 
+            value="1" 
+            min="1" 
+            max="{{ plant.stock }}" 
+            class="form-control-pk" 
+            style="width: 75px; text-align: center; font-weight: 700;"
+          >
+        </div>
+
+        <button type="submit" class="btn-pk-primary" style="flex: 1; justify-content: center;" id="detail-add-cart-btn">
+          <i class="fa-solid fa-cart-plus"></i> Add to Cart – ₹{{ "%.2f"|format(plant.price) }}
+        </button>
+      </form>
+
+      <div style="margin-top: 12px; font-size: 0.82rem; color: var(--pk-text-muted); display: flex; justify-content: space-between;">
+        <span><i class="fa-solid fa-warehouse"></i> Warehouse Stock: <strong>{{ plant.stock }} available</strong></span>
+        <span><i class="fa-solid fa-truck-fast"></i> Express 2-Day Delivery</span>
+      </div>
+    </div>
+
+    <!-- MongoDB Semi-Structured Care Matrix -->
+    <div style="margin-bottom: 28px;">
+      <h3 style="font-size: 1.2rem; margin-bottom: 12px; color: var(--pk-primary);">
+        <i class="fa-solid fa-leaf"></i> Botanical Care Specifications
+      </h3>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-label"><i class="fa-solid fa-sun" style="color:#ffd166;"></i> Sunlight</div>
+          <div class="spec-val">{{ plant.sunlight }}</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label"><i class="fa-solid fa-droplet" style="color:#74c69d;"></i> Watering</div>
+          <div class="spec-val">{{ plant.watering }}</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label"><i class="fa-solid fa-mound" style="color:#d4a373;"></i> Soil Blend</div>
+          <div class="spec-val">{{ plant.soil_type }}</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label"><i class="fa-solid fa-temperature-half" style="color:#e03131;"></i> Temperature</div>
+          <div class="spec-val">{{ plant.temperature }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Care Checklist -->
+    {% if plant.care_instructions %}
+      <div style="margin-bottom: 28px;">
+        <h4 style="font-size: 1rem; margin-bottom: 8px; color: var(--pk-forest);">
+          <i class="fa-solid fa-list-check"></i> Care Instructions & Checklist:
+        </h4>
+        <ul class="care-checklist">
+          {% for step in plant.care_instructions %}
+            <li>
+              <i class="fa-solid fa-circle-check care-icon"></i>
+              <span>{{ step }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <!-- Multikey Tags -->
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      {% for t in plant.tags %}
+        <a href="{{ url_for('products.catalog', tag=t) }}" class="badge-chip" style="background:#e9ecef; color:#495057; text-decoration:none;">
+          #{{ t }}
+        </a>
+      {% endfor %}
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Customer Reviews Section (MongoDB Embedded Array) -->
+<section style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-xl); padding: 36px; box-shadow: var(--pk-shadow-sm); margin-bottom: 48px;">
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--pk-border); padding-bottom: 16px;">
+    <div>
+      <h2 style="font-size: 1.6rem; margin-bottom: 4px;">Customer Reviews & Feedback</h2>
+      <p style="color: var(--pk-text-muted); font-size: 0.9rem;">
+        Embedded subdocuments in MongoDB <code>plant_details.reviews</code> array.
+      </p>
+    </div>
+    <div style="font-size: 1.5rem; font-weight: 800; color: #f4a261;">
+      ⭐ {{ "%.1f"|format(plant.average_rating) }} / 5.0
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start;">
+    <!-- Reviews List -->
+    <div>
+      {% if plant.reviews %}
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          {% for r in plant.reviews %}
+            <div style="background: #f8faf8; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <strong>{{ r.customer_name }}</strong>
+                <span style="color: #f4a261; font-weight: 700; font-size: 0.9rem;">⭐ {{ "%.1f"|format(r.rating) }}</span>
+              </div>
+              <p style="font-size: 0.92rem; color: var(--pk-text); margin-bottom: 6px;">"{{ r.comment }}"</p>
+              <div style="font-size: 0.78rem; color: var(--pk-text-muted);">
+                {{ r.review_date[:10] if r.review_date is string else r.review_date }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--pk-text-muted);">No reviews written yet. Be the first to share your experience!</p>
+      {% endif %}
+    </div>
+
+    <!-- Submit Review Form -->
+    <div style="background: #fdfefe; border: 1.5px solid var(--pk-border); border-radius: var(--radius-lg); padding: 24px;">
+      <h3 style="font-size: 1.2rem; margin-bottom: 14px;">Leave a Botanical Review</h3>
+      
+      <form action="{{ url_for('reviews.submit_review', product_id=plant.product_id) }}" method="POST">
+        <div class="form-group-pk">
+          <label for="rev_name" class="form-label">Your Name</label>
+          <input 
+            type="text" 
+            name="customer_name" 
+            id="rev_name" 
+            class="form-control-pk" 
+            required 
+            placeholder="e.g. Aarav Sharma"
+            value="{{ current_user.name if current_user.name else '' }}"
+          >
+        </div>
+
+        <div class="form-group-pk">
+          <label for="rev_rating" class="form-label">Rating</label>
+          <select name="rating" id="rev_rating" class="form-control-pk" required>
+            <option value="5">⭐⭐⭐⭐⭐ (5.0 - Outstanding)</option>
+            <option value="4">⭐⭐⭐⭐ (4.0 - Very Good)</option>
+            <option value="3">⭐⭐⭐ (3.0 - Average)</option>
+            <option value="2">⭐⭐ (2.0 - Below Expectations)</option>
+            <option value="1">⭐ (1.0 - Poor)</option>
+          </select>
+        </div>
+
+        <div class="form-group-pk">
+          <label for="rev_comment" class="form-label">Your Review & Care Tips</label>
+          <textarea 
+            name="comment" 
+            id="rev_comment" 
+            rows="3" 
+            class="form-control-pk" 
+            required 
+            placeholder="How is the plant adapting to your space? Any tips for new owners?"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn-pk-dark" style="width: 100%; justify-content: center;">
+          <i class="fa-solid fa-paper-plane"></i> Submit Review to MongoDB
+        </button>
+      </form>
+    </div>
+  </div>
+
+</section>
+
+<!-- Related Products -->
+{% if related_products %}
+  <section style="margin-bottom: 48px;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 20px;">You May Also Like</h2>
+    <div class="product-grid">
+      {% for p in related_products %}
+        <div class="product-card">
+          <div class="product-image-wrap">
+            <img src="{{ p.image_url }}" alt="{{ p.product_name }}">
+          </div>
+          <div class="product-info">
+            <h3 class="product-name"><a href="{{ url_for('products.details', product_id=p.product_id) }}">{{ p.product_name }}</a></h3>
+            <div class="product-price-row">
+              <span class="product-price">₹{{ "%.2f"|format(p.price) }}</span>
+              <a href="{{ url_for('products.details', product_id=p.product_id) }}" class="btn-add-cart-mini" style="text-decoration:none;">View</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% endblock %}

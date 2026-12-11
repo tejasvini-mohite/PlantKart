@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}Plant Matcher Quiz – Find Your Perfect Botanical Match{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 900px; margin: 0 auto;">
+
+  <div style="text-align: center; margin-bottom: 36px;">
+    <span class="badge-chip category" style="background: var(--pk-primary); font-size:0.82rem; padding: 6px 16px;">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Botanical Recommendation Engine
+    </span>
+    <h1 style="font-size: 2.4rem; margin: 12px 0 8px;">Find Your Perfect Plant Match</h1>
+    <p style="color: var(--pk-text-muted); font-size: 1.05rem; max-width: 600px; margin: 0 auto;">
+      Answer 3 quick questions about your room's sunlight, watering routine, and lifestyle to get tailored plant matches powered by MongoDB query filters.
+    </p>
+  </div>
+
+  <!-- Interactive Quiz Card -->
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-xl); padding: 36px; box-shadow: var(--pk-shadow-lg); margin-bottom: 40px;">
+
+    <!-- Question 1: Sunlight -->
+    <div class="quiz-step" id="step-1">
+      <div style="font-size: 0.85rem; font-weight: 800; color: var(--pk-mint); text-transform: uppercase; margin-bottom: 8px;">Step 1 of 3</div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 18px;">What is the lighting condition in your space?</h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+        <button type="button" onclick="selectQuizOption('light', 'low')" class="quiz-btn" id="opt-light-low">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🌑</div>
+          <strong>Low Light / Shade</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">North-facing windows, bedrooms, offices</span>
+        </button>
+
+        <button type="button" onclick="selectQuizOption('light', 'indirect')" class="quiz-btn" id="opt-light-indirect">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🌤️</div>
+          <strong>Bright Indirect Light</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Near large windows with sheer curtains</span>
+        </button>
+
+        <button type="button" onclick="selectQuizOption('light', 'direct')" class="quiz-btn" id="opt-light-direct">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">☀️</div>
+          <strong>Direct Sunlight</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Sunny balconies, patios, south windows</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Question 2: Watering Habits (Initially Hidden) -->
+    <div class="quiz-step" id="step-2" style="display: none;">
+      <div style="font-size: 0.85rem; font-weight: 800; color: var(--pk-mint); text-transform: uppercase; margin-bottom: 8px;">Step 2 of 3</div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 18px;">How often do you plan to water your plant?</h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+        <button type="button" onclick="selectQuizOption('water', 'forget')" class="quiz-btn">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🌵</div>
+          <strong>"I often forget!"</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Drought-tolerant plants (every 2-3 weeks)</span>
+        </button>
+
+        <button type="button" onclick="selectQuizOption('water', 'weekly')" class="quiz-btn">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">💧</div>
+          <strong>Weekly Routine</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Standard watering once every 7 to 10 days</span>
+        </button>
+
+        <button type="button" onclick="selectQuizOption('water', 'frequent')" class="quiz-btn">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🚿</div>
+          <strong>Frequent Attention</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Thrives with regular misting and moisture</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Question 3: Pets & Lifestyle (Initially Hidden) -->
+    <div class="quiz-step" id="step-3" style="display: none;">
+      <div style="font-size: 0.85rem; font-weight: 800; color: var(--pk-mint); text-transform: uppercase; margin-bottom: 8px;">Step 3 of 3</div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 18px;">Do you share your home with curious pets?</h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+        <button type="button" onclick="selectQuizOption('pets', 'yes')" class="quiz-btn">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🐶🐱</div>
+          <strong>Yes, 100% Pet-Safe Only</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Non-toxic ASPCA verified safe plants</span>
+        </button>
+
+        <button type="button" onclick="selectQuizOption('pets', 'no')" class="quiz-btn">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">🪴✨</div>
+          <strong>No Pets / All Plants</strong>
+          <span style="font-size: 0.8rem; color: var(--pk-text-muted); display: block; margin-top: 4px;">Open to all stunning indoor and outdoor botanicals</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quiz Results (Initially Hidden) -->
+    <div id="quiz-results" style="display: none;">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span class="badge-chip" style="background: #d8f3dc; color: #1b4332; font-size: 0.9rem; padding: 6px 16px;">
+          🎉 Matches Found!
+        </span>
+        <h2 style="font-size: 1.8rem; margin: 12px 0 6px;">Your Recommended Botanical Matches</h2>
+        <p style="color: var(--pk-text-muted); font-size: 0.92rem;">
+          Filtered in real-time from MongoDB collection <code>plant_details</code> based on your environment profile.
+        </p>
+      </div>
+
+      <div id="matched-plants-grid" class="product-grid">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <div style="text-align: center; margin-top: 32px;">
+        <button onclick="resetQuiz()" class="btn-pk-outline" style="color: var(--pk-primary); border-color: var(--pk-border);">
+          <i class="fa-solid fa-rotate-left"></i> Retake Matcher Quiz
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<style>
+.quiz-btn {
+  background: #ffffff;
+  border: 2px solid var(--pk-border);
+  border-radius: var(--radius-lg);
+  padding: 24px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quiz-btn:hover {
+  border-color: var(--pk-mint);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: var(--pk-shadow-3d);
+}
+
+.quiz-btn.active {
+  border-color: var(--pk-primary);
+  background: var(--pk-pale-mint);
+}
+</style>
+
+<script>
+let quizAnswers = { light: null, water: null, pets: null };
+
+const catalogData = {{ all_plants_json|tojson }};
+
+function selectQuizOption(key, val) {
+  quizAnswers[key] = val;
+
+  if (key === 'light') {
+    document.getElementById('step-1').style.display = 'none';
+    document.getElementById('step-2').style.display = 'block';
+  } else if (key === 'water') {
+    document.getElementById('step-2').style.display = 'none';
+    document.getElementById('step-3').style.display = 'block';
+  } else if (key === 'pets') {
+    document.getElementById('step-3').style.display = 'none';
+    calculateAndShowResults();
+  }
+}
+
+function calculateAndShowResults() {
+  document.getElementById('quiz-results').style.display = 'block';
+  const container = document.getElementById('matched-plants-grid');
+
+  // Recommendation algorithm scoring
+  let scored = catalogData.map(p => {
+    let score = 70; // baseline
+
+    // Pet safety filter
+    if (quizAnswers.pets === 'yes' && p.pet_safe) score += 25;
+    if (quizAnswers.pets === 'yes' && !p.pet_safe) score -= 40;
+
+    // Sunlight matching
+    const sun = (p.sunlight || '').toLowerCase();
+    if (quizAnswers.light === 'low' && (sun.includes('low') || sun.includes('shade') || sun.includes('indirect') || p.tags.includes('low-light'))) score += 20;
+    if (quizAnswers.light === 'direct' && (sun.includes('direct') || sun.includes('sun') || p.tags.includes('sun-loving'))) score += 20;
+    if (quizAnswers.light === 'indirect' && (sun.includes('indirect') || sun.includes('bright'))) score += 20;
+
+    // Watering matching
+    const water = (p.watering || '').toLowerCase();
+    if (quizAnswers.water === 'forget' && (water.includes('2-3') || water.includes('dry') || p.tags.includes('succulent') || p.tags.includes('low-water'))) score += 20;
+    if (quizAnswers.water === 'weekly' && (water.includes('1-2') || water.includes('week') || water.includes('weekly'))) score += 20;
+    if (quizAnswers.water === 'frequent' && (water.includes('moist') || water.includes('humidity') || p.tags.includes('high-humidity'))) score += 20;
+
+    return { ...p, score: Math.min(score, 99) };
+  });
+
+  // Filter top matches
+  scored.sort((a, b) => b.score - a.score);
+  const topMatches = scored.filter(p => p.score >= 60).slice(0, 4);
+
+  container.innerHTML = topMatches.map(p => `
+    <div class="product-card">
+      <div class="product-badge-chips">
+        <span class="badge-chip category" style="background: #2d6a4f;">${p.score}% Match</span>
+        ${p.pet_safe ? '<span class="badge-chip pet-safe"><i class="fa-solid fa-shield-cat"></i> Pet Safe</span>' : ''}
+      </div>
+      <div class="product-image-wrap">
+        <img src="${p.image_url}" alt="${p.product_name}">
+      </div>
+      <div class="product-info">
+        <div class="product-meta-row">
+          <span style="font-size:0.8rem; color:var(--pk-text-muted); font-weight:600;">${p.plant_type}</span>
+          <div class="rating-stars">⭐ ${p.average_rating.toFixed(1)}</div>
+        </div>
+        <h3 class="product-name"><a href="/products/${p.product_id}">${p.product_name}</a></h3>
+        <p style="font-size:0.85rem; color:var(--pk-text-muted); margin-bottom:12px;">☀️ ${p.sunlight}</p>
+        <div class="product-price-row">
+          <div>
+            <span style="font-size:0.75rem; color:var(--pk-text-muted); display:block;">Price</span>
+            <span class="product-price">₹${p.price.toFixed(2)}</span>
+          </div>
+          <a href="/products/${p.product_id}" class="btn-add-cart-mini" style="text-decoration:none;">
+            View Details &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function resetQuiz() {
+  quizAnswers = { light: null, water: null, pets: null };
+  document.getElementById('step-1').style.display = 'block';
+  document.getElementById('step-2').style.display = 'none';
+  document.getElementById('step-3').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'none';
+}
+</script>
+
+{% endblock %}

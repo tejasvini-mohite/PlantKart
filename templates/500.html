@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}500 - Server Error – PlantKart{% endblock %}
+
+{% block content %}
+<div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 60px 24px; text-align: center; max-width: 600px; margin: 40px auto; box-shadow: var(--shadow-sm);">
+  <div style="font-size: 4rem; color: #d90429; margin-bottom: 12px;">⚠️ 500</div>
+  <h1 style="font-size: 1.8rem; margin-bottom: 12px;">Application Error</h1>
+  <p style="color: var(--pk-text-muted); font-size: 1rem; margin-bottom: 24px;">
+    An unexpected error occurred while processing database queries.
+  </p>
+  {% if error %}
+    <div style="background: #ffe3e3; color: #900c3f; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; margin-bottom: 24px; text-align: left;">
+      {{ error }}
+    </div>
+  {% endif %}
+  <a href="{{ url_for('products.home') }}" class="btn-pk-primary">
+    <i class="fa-solid fa-house"></i> Return Home
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout – PlantKart{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 24px;">
+  <h1 style="font-size: 2rem; margin-bottom: 6px;"><i class="fa-solid fa-credit-card"></i> Order Checkout</h1>
+  <p style="color: var(--pk-text-muted); font-size: 0.95rem;">
+    Finalize your shipping details and payment method to commit the order transaction.
+  </p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: start;">
+
+  <!-- Left: Checkout Form -->
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-sm);">
+    
+    <form action="{{ url_for('orders.checkout') }}" method="POST" id="checkout-form">
+
+      <!-- 1. Customer & Shipping Info -->
+      <h3 style="font-size: 1.15rem; margin-bottom: 16px; color: var(--pk-primary); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-location-dot"></i> 1. Delivery Destination
+      </h3>
+
+      <div style="margin-bottom: 16px;">
+        <label class="form-label">Customer Name</label>
+        <input type="text" class="form-control-pk" value="{{ customer.name if customer else '' }}" disabled style="background:#f4f6f4;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label class="form-label">Email Address</label>
+        <input type="text" class="form-control-pk" value="{{ customer.email if customer else '' }}" disabled style="background:#f4f6f4;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Delivery Shipping Address *</label>
+        <textarea name="shipping_address" rows="3" class="form-control-pk" required>{{ customer.address if customer else '' }}</textarea>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--pk-border); margin: 24px 0;">
+
+      <!-- 2. Payment Method -->
+      <h3 style="font-size: 1.15rem; margin-bottom: 16px; color: var(--pk-primary); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-wallet"></i> 2. Payment Method
+      </h3>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+        <label style="background: var(--pk-bg); border: 2px solid var(--pk-border); border-radius: var(--radius-md); padding: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+          <input type="radio" name="payment_method" value="upi" checked>
+          <div>
+            <strong style="font-size: 0.95rem; display: block;">UPI / QR Code</strong>
+            <span style="font-size: 0.78rem; color: var(--pk-text-muted);">GPay, PhonePe, Paytm</span>
+          </div>
+        </label>
+
+        <label style="background: var(--pk-bg); border: 2px solid var(--pk-border); border-radius: var(--radius-md); padding: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+          <input type="radio" name="payment_method" value="card">
+          <div>
+            <strong style="font-size: 0.95rem; display: block;">Credit / Debit Card</strong>
+            <span style="font-size: 0.78rem; color: var(--pk-text-muted);">Visa, Mastercard, RuPay</span>
+          </div>
+        </label>
+
+        <label style="background: var(--pk-bg); border: 2px solid var(--pk-border); border-radius: var(--radius-md); padding: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+          <input type="radio" name="payment_method" value="net_banking">
+          <div>
+            <strong style="font-size: 0.95rem; display: block;">Net Banking</strong>
+            <span style="font-size: 0.78rem; color: var(--pk-text-muted);">All Indian Banks</span>
+          </div>
+        </label>
+
+        <label style="background: var(--pk-bg); border: 2px solid var(--pk-border); border-radius: var(--radius-md); padding: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+          <input type="radio" name="payment_method" value="cod">
+          <div>
+            <strong style="font-size: 0.95rem; display: block;">Cash on Delivery</strong>
+            <span style="font-size: 0.78rem; color: var(--pk-text-muted);">Pay on plant arrival</span>
+          </div>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn-pk-primary" style="width: 100%; justify-content: center; padding: 16px; font-size: 1.05rem;" id="btn-place-order">
+        <i class="fa-solid fa-circle-check"></i> Complete Purchase & Commit Transaction
+      </button>
+    </form>
+
+  </div>
+
+  <!-- Right: Items Preview & Database Process Explanation -->
+  <div>
+    <!-- Items Card -->
+    <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 24px;">
+      <h3 style="font-size: 1.15rem; margin-bottom: 16px; border-bottom: 1px solid var(--pk-border); padding-bottom: 10px;">
+        Order Items ({{ cart_items|length }})
+      </h3>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        {% for item in cart_items %}
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;">
+              <div>
+                <strong style="display: block;">{{ item.product_name }}</strong>
+                <span style="color: var(--pk-text-muted); font-size: 0.8rem;">Qty: {{ item.quantity }} &times; ₹{{ "%.2f"|format(item.price) }}</span>
+              </div>
+            </div>
+            <strong>₹{{ "%.2f"|format(item.subtotal) }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--pk-border); margin: 16px 0;">
+
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-weight: 700; font-size: 1.1rem;">Total Payable:</span>
+        <span style="font-size: 1.5rem; font-weight: 800; color: var(--pk-primary); font-family: var(--font-heading);">
+          ₹{{ "%.2f"|format(total_amount) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- ADBT Transaction Note -->
+    <div style="background: #f4faf6; border: 1px solid #74c69d; border-radius: var(--radius-lg); padding: 20px;">
+      <h4 style="font-size: 0.95rem; color: #1b4332; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+        <i class="fa-solid fa-code-commit"></i> MySQL ACID Transaction Workflow:
+      </h4>
+      <ol style="font-size: 0.82rem; color: #2d6a4f; padding-left: 18px; line-height: 1.6;">
+        <li>Atomically checks and locks product stock in MySQL.</li>
+        <li>Generates a new record in the <code>orders</code> table.</li>
+        <li>Inserts each cart item into the <code>order_items</code> table.</li>
+        <li>Decrements <code>products.stock</code> and updates <code>inventory</code>.</li>
+        <li>Records the financial log into the <code>payments</code> table.</li>
+        <li>Performs <code>COMMIT</code> if all succeed, or <code>ROLLBACK</code> on any error.</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

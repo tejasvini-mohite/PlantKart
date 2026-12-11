@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+
+{% block title %}PlantKart – Online Plant & Gardening Store{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner Section -->
+<section class="hero-section">
+  <div>
+    <div class="hero-badge-item" style="display:inline-flex; margin-bottom:16px;">
+      <i class="fa-solid fa-seedling" style="color:#74c69d;"></i>
+      <span>100% Healthy Plant Arrival Guarantee</span>
+    </div>
+    <h1 class="hero-title">Bring Nature Home with Curated Botanicals</h1>
+    <p class="hero-subtitle">
+      Explore lush indoor foliage, air-purifying plants, and organic gardening essentials. Delivered directly from greenhouse to your doorstep with expert care guides.
+    </p>
+
+    <div class="hero-badges">
+      <div class="hero-badge-item">
+        <i class="fa-solid fa-droplet" style="color:#74c69d;"></i> Watering Guides
+      </div>
+      <div class="hero-badge-item">
+        <i class="fa-solid fa-sun" style="color:#ffd166;"></i> Sunlight Specs
+      </div>
+      <div class="hero-badge-item">
+        <i class="fa-solid fa-shield-cat" style="color:#a8dadc;"></i> Pet-Friendly Filter
+      </div>
+    </div>
+
+    <div class="hero-cta-group">
+      <a href="{{ url_for('products.catalog') }}" class="btn-pk-primary" id="hero-shop-now-btn">
+        <i class="fa-solid fa-bag-shopping"></i> Explore Full Catalog
+      </a>
+      <a href="#polyglot-section" class="btn-pk-outline">
+        <i class="fa-solid fa-diagram-project"></i> Polyglot Architecture
+      </a>
+    </div>
+  </div>
+
+  <div style="text-align: center;">
+    <div style="background: rgba(255, 255, 255, 0.12); border-radius: var(--radius-lg); padding: 18px; border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(12px); box-shadow: var(--shadow-lg);">
+      <img src="{{ url_for('static', filename='images/monstera.jpg') }}" alt="Monstera Deliciosa Featured" style="width: 100%; max-width: 320px; height: 300px; object-fit: cover; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+      <div style="margin-top: 14px; font-weight: 800; font-size: 1.2rem; color: #ffffff;">Monstera Deliciosa</div>
+      <div style="color: #d8f3dc; font-size: 0.92rem; font-weight: 500;">⭐ 4.8 / 5.0 (Customer Favorite)</div>
+    </div>
+  </div>
+</section>
+
+<!-- Category Highlights -->
+<section style="margin-bottom: 48px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Shop by Plant Category</h2>
+      <p style="color: var(--pk-text-muted); font-size: 0.92rem;">Structured categories managed in MySQL relational tables</p>
+    </div>
+    <a href="{{ url_for('products.catalog') }}" style="font-weight: 700; color: var(--pk-primary);">
+      View All <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="category-grid">
+    {% for cat in categories %}
+      <a href="{{ url_for('products.catalog', category=cat.category_id) }}" class="category-card" id="cat-card-{{ cat.category_id }}">
+        <div class="category-card-icon">
+          {% if cat.category_id == 1 %}🪴
+          {% elif cat.category_id == 2 %}🌳
+          {% elif cat.category_id == 3 %}🌸
+          {% elif cat.category_id == 4 %}🌵
+          {% else %}🛠️
+          {% endif %}
+        </div>
+        <div class="category-card-name">{{ cat.category_name }}</div>
+        <p style="font-size: 0.8rem; color: var(--pk-text-muted); margin-top: 4px;">{{ cat.description[:55] }}...</p>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Featured Plants Catalog -->
+<section style="margin-bottom: 48px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Featured Top-Rated Plants</h2>
+      <p style="color: var(--pk-text-muted); font-size: 0.92rem;">Real-time joined view: MySQL commercial data + MongoDB botanical intelligence</p>
+    </div>
+    <a href="{{ url_for('products.catalog', sort='rating_desc') }}" style="font-weight: 700; color: var(--pk-primary);">
+      Browse Top Rated <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="product-grid">
+    {% for p in featured_plants %}
+      <div class="product-card" id="product-card-{{ p.product_id }}">
+        <div class="product-badge-chips">
+          <span class="badge-chip category">{{ p.category_name }}</span>
+          {% if p.pet_safe %}
+            <span class="badge-chip pet-safe"><i class="fa-solid fa-shield-cat"></i> Pet Safe</span>
+          {% endif %}
+          {% if p.stock <= 10 %}
+            <span class="badge-chip low-stock">Low Stock ({{ p.stock }})</span>
+          {% endif %}
+        </div>
+
+        <div class="product-image-wrap">
+          <img src="{{ p.image_url }}" alt="{{ p.product_name }}" loading="lazy">
+        </div>
+
+        <div class="product-info">
+          <div class="product-meta-row">
+            <span style="font-size:0.8rem; color:var(--pk-text-muted); font-weight:600;">{{ p.plant_type }}</span>
+            <div class="rating-stars">
+              <i class="fa-solid fa-star"></i> {{ "%.1f"|format(p.average_rating) }} ({{ p.review_count }})
+            </div>
+          </div>
+
+          <h3 class="product-name">
+            <a href="{{ url_for('products.details', product_id=p.product_id) }}">{{ p.product_name }}</a>
+          </h3>
+
+          <div class="product-price-row">
+            <div>
+              <span style="font-size:0.78rem; color:var(--pk-text-muted); display:block;">Price</span>
+              <span class="product-price">₹{{ "%.2f"|format(p.price) }}</span>
+            </div>
+            
+            <form action="{{ url_for('orders.add_to_cart', product_id=p.product_id) }}" method="POST">
+              <button type="submit" class="btn-add-cart-mini" id="btn-add-{{ p.product_id }}">
+                <i class="fa-solid fa-cart-plus"></i> Add
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ADBT Architectural Demonstration Showcase (Interactive 3D Visualizer) -->
+<section id="polyglot-section" class="polyglot-showcase-container">
+  
+  <!-- Header with Academic Tag -->
+  <div style="text-align: center; max-width: 780px; margin: 0 auto 32px;">
+    <div class="polyglot-badge-tag">
+      <i class="fa-solid fa-atom"></i> ADBT Core Innovation & Architecture
+    </div>
+    <h2 style="font-size: 2.3rem; margin-bottom: 10px;">Polyglot Persistence in PlantKart</h2>
+    <p style="color: var(--pk-text-muted); font-size: 1.02rem; line-height: 1.6;">
+      PlantKart pairs a <strong>Relational SQL Engine (MySQL)</strong> for financial ACID consistency with a <strong>Document NoSQL Database (MongoDB)</strong> for polymorphic botanical care specifications and embedded reviews.
+    </p>
+  </div>
+
+  <!-- Key Architecture Metrics Strip -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+    <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 18px; text-align: center; box-shadow: var(--pk-shadow-sm);">
+      <div style="font-size: 1.8rem; font-weight: 800; color: #1b4332;">100 Products</div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">Unified across Dual DBs</div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 18px; text-align: center; box-shadow: var(--pk-shadow-sm);">
+      <div style="font-size: 1.8rem; font-weight: 800; color: #2d6a4f;">7 SQL Tables</div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">100% ACID Transactions</div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 18px; text-align: center; box-shadow: var(--pk-shadow-sm);">
+      <div style="font-size: 1.8rem; font-weight: 800; color: #b07d4b;">100 NoSQL Docs</div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">Embedded Reviews Array</div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-md); padding: 18px; text-align: center; box-shadow: var(--pk-shadow-sm);">
+      <div style="font-size: 1.8rem; font-weight: 800; color: #52b788;">product_id</div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--pk-text-muted); text-transform: uppercase;">Common Bridge Key</div>
+    </div>
+  </div>
+
+  <!-- 3D Dual-Database Architecture Layout -->
+  <div class="polyglot-3d-bridge-grid">
+
+    <!-- Left: MySQL Relational Engine -->
+    <div class="arch-db-card sql-card tilt-3d">
+      <div class="arch-card-header">
+        <div class="arch-icon-bubble sql"><i class="fa-solid fa-database"></i></div>
+        <div>
+          <h3 style="font-size: 1.25rem; color: #1b4332; margin-bottom: 2px;">MySQL Relational</h3>
+          <span style="font-size: 0.78rem; font-weight: 700; color: #2d6a4f; text-transform: uppercase;">
+            Structured & Transactional Data
+          </span>
+        </div>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--pk-text-muted); line-height: 1.5;">
+        Ensures strict mathematical consistency, referential integrity, and atomic multi-table order checkouts.
+      </p>
+
+      <ul class="arch-features-list">
+        <li class="arch-feature-item">
+          <div class="arch-dot sql"></div>
+          <div><strong>customers:</strong> Salted password hashes & unique email accounts</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot sql"></div>
+          <div><strong>categories & products:</strong> Normalized relational catalog with CHECK (price &gt;= 0)</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot sql"></div>
+          <div><strong>orders & order_items:</strong> Atomic ACID checkout commitment with rollback safety</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot sql"></div>
+          <div><strong>inventory:</strong> Real-time warehouse balance deduction synchronized with orders</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot sql"></div>
+          <div><strong>payments:</strong> Payment audit logs & unique transaction references</div>
+        </li>
+      </ul>
+
+      <div style="background: #f4f9f5; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #2d6a4f; border: 1px solid #d8f3dc; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-shield-check"></i> ACID Atomicity Guaranteed
+      </div>
+    </div>
+
+    <!-- Center: Python Middleware Bridge -->
+    <div class="polyglot-center-hub">
+      <div style="font-size: 0.75rem; font-weight: 800; color: var(--pk-forest); margin-bottom: 6px;">COMMON KEY</div>
+      <div class="bridge-orb" title="product_id joins MySQL and MongoDB in memory">
+        <i class="fa-solid fa-link"></i>
+      </div>
+      <div class="bridge-label">product_id</div>
+      <div style="font-size: 0.72rem; color: var(--pk-text-muted); margin-top: 6px; font-weight: 600;">
+        Flask In-Memory Join
+      </div>
+    </div>
+
+    <!-- Right: MongoDB Document Store -->
+    <div class="arch-db-card nosql-card tilt-3d">
+      <div class="arch-card-header">
+        <div class="arch-icon-bubble nosql"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+          <h3 style="font-size: 1.25rem; color: #8c531b; margin-bottom: 2px;">MongoDB Document</h3>
+          <span style="font-size: 0.78rem; font-weight: 700; color: #b07d4b; text-transform: uppercase;">
+            Semi-Structured Botanical Store
+          </span>
+        </div>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--pk-text-muted); line-height: 1.5;">
+        Provides agile polymorphic modeling without altering database schemas or incurring expensive SQL JOINs.
+      </p>
+
+      <ul class="arch-features-list">
+        <li class="arch-feature-item">
+          <div class="arch-dot nosql"></div>
+          <div><strong>plant_details:</strong> Semi-structured botanical care matrix & descriptions</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot nosql"></div>
+          <div><strong>Polymorphic Fields:</strong> Pet safety boolean, flowering seasons, tool specs</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot nosql"></div>
+          <div><strong>Embedded Reviews:</strong> Subdocuments stored inside plant documents with zero JOIN latency</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot nosql"></div>
+          <div><strong>Multikey Indexing:</strong> Rapid B-Tree filtering on tag arrays (#pet-safe, #indoor)</div>
+        </li>
+        <li class="arch-feature-item">
+          <div class="arch-dot nosql"></div>
+          <div><strong>Aggregation Pipelines:</strong> Real-time average rating calculation on $push</div>
+        </li>
+      </ul>
+
+      <div style="background: #fffbf5; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #8c531b; border: 1px solid #faedcd; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-bolt"></i> O(1) Zero-Join Document Retrieval
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Interactive Dual-Database Execution Tabs -->
+  <div class="arch-interactive-tabs">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <h3 style="font-size: 1.2rem; color: var(--pk-primary);">
+        <i class="fa-solid fa-code"></i> Live Execution Mechanics Explorer
+      </h3>
+      <span style="font-size: 0.8rem; color: var(--pk-text-muted);">Click a workflow tab to explore:</span>
+    </div>
+
+    <!-- Tab Buttons -->
+    <div class="arch-tab-btns">
+      <button type="button" class="arch-tab-btn active" onclick="switchArchTab('tab-catalog')">
+        <i class="fa-solid fa-magnifying-glass"></i> 1. Product Details Synthesis
+      </button>
+      <button type="button" class="arch-tab-btn" onclick="switchArchTab('tab-acid')">
+        <i class="fa-solid fa-shield-halved"></i> 2. ACID Order Checkout (SQL)
+      </button>
+      <button type="button" class="arch-tab-btn" onclick="switchArchTab('tab-reviews')">
+        <i class="fa-solid fa-comments"></i> 3. Review Aggregation (NoSQL)
+      </button>
+    </div>
+
+    <!-- Tab 1: Synthesis -->
+    <div class="arch-tab-pane active" id="tab-catalog">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; color: #2d6a4f; margin-bottom: 6px;">Step 1: MySQL Query (Base Product)</div>
+          <pre style="background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; font-size: 0.8rem; overflow-x: auto;"><code>SELECT p.product_id, p.product_name, p.price, p.stock, c.category_name
+FROM products p
+JOIN categories c ON p.category_id = c.category_id
+WHERE p.product_id = 101;</code></pre>
+        </div>
+
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; color: #8c531b; margin-bottom: 6px;">Step 2: MongoDB Query (Botanical Specs)</div>
+          <pre style="background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; font-size: 0.8rem; overflow-x: auto;"><code>db.plant_details.findOne({
+  "product_id": 101
+}); // Returns sunlight, watering, care steps & reviews</code></pre>
+        </div>
+      </div>
+      <div style="background: #f4f8f5; border: 1px solid var(--pk-border); padding: 12px; border-radius: 8px; margin-top: 14px; font-size: 0.85rem; color: var(--pk-forest);">
+        <strong>Middleware Synthesis:</strong> Python Flask executes both queries in parallel, combining the SQL row with the MongoDB document into a unified dictionary rendered on the product page.
+      </div>
+    </div>
+
+    <!-- Tab 2: ACID Checkout -->
+    <div class="arch-tab-pane" id="tab-acid">
+      <pre style="background: #1e1e1e; color: #d4d4d4; padding: 14px; border-radius: 8px; font-size: 0.82rem; overflow-x: auto;"><code>START TRANSACTION;
+-- 1. Validate and lock product stock
+SELECT stock FROM products WHERE product_id = 101 FOR UPDATE;
+
+-- 2. Insert into orders table
+INSERT INTO orders (customer_id, order_date, total_amount, order_status, shipping_address)
+VALUES (1, NOW(), 699.00, 'confirmed', 'Flat 402, Green Meadows, Bengaluru');
+
+-- 3. Insert into order_items table
+INSERT INTO order_items (order_id, product_id, quantity, price, subtotal)
+VALUES (LAST_INSERT_ID(), 101, 1, 699.00, 699.00);
+
+-- 4. Decrement warehouse stock
+UPDATE products SET stock = stock - 1 WHERE product_id = 101;
+UPDATE inventory SET quantity_available = quantity_available - 1 WHERE product_id = 101;
+
+-- 5. Record payment transaction
+INSERT INTO payments (order_id, amount, payment_method, payment_status, transaction_ref)
+VALUES (LAST_INSERT_ID(), 699.00, 'upi', 'completed', 'UPI-TXN-99101');
+
+COMMIT; -- If any step fails, ROLLBACK is triggered automatically!</code></pre>
+    </div>
+
+    <!-- Tab 3: Review Aggregation -->
+    <div class="arch-tab-pane" id="tab-reviews">
+      <pre style="background: #1e1e1e; color: #d4d4d4; padding: 14px; border-radius: 8px; font-size: 0.82rem; overflow-x: auto;"><code>// Step 1: Push new review subdocument into array
+db.plant_details.updateOne(
+  { "product_id": 101 },
+  { $push: { "reviews": { "review_id": "rev_101_3", "customer_name": "Priya P.", "rating": 5.0, "comment": "Thriving leaves!" } } }
+);
+
+// Step 2: Dynamic Aggregation Pipeline to recalculate average rating
+db.plant_details.aggregate([
+  { $match: { "product_id": 101 } },
+  { $unwind: "$reviews" },
+  { $group: {
+      _id: "$product_id",
+      avg_rating: { $avg: "$reviews.rating" },
+      review_count: { $sum: 1 }
+    }
+  }
+]);</code></pre>
+    </div>
+
+  </div>
+
+</section>
+
+<script>
+function switchArchTab(tabId) {
+  document.querySelectorAll('.arch-tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.arch-tab-pane').forEach(pane => pane.classList.remove('active'));
+
+  const targetPane = document.getElementById(tabId);
+  if (targetPane) targetPane.classList.add('active');
+
+  const clickedBtn = event.currentTarget;
+  if (clickedBtn) clickedBtn.classList.add('active');
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed – PlantKart #{{ order.order_id }}{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 800px; margin: 20px auto;">
+  
+  <!-- Success Header -->
+  <div style="background: linear-gradient(135deg, var(--pk-primary) 0%, #2d6a4f 100%); color: #ffffff; border-radius: var(--radius-lg); padding: 36px; text-align: center; margin-bottom: 32px; box-shadow: var(--shadow-md);">
+    <div style="width: 64px; height: 64px; background: #52b788; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 2rem; color: #1b4332;">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <h1 style="color: #ffffff; font-size: 2rem; margin-bottom: 8px;">Order Successfully Placed!</h1>
+    <p style="color: #d8f3dc; font-size: 1.05rem;">
+      Thank you, {{ order.customer_name }}! Your order has been committed to the MySQL database.
+    </p>
+    <div style="margin-top: 16px; display: inline-block; background: rgba(255,255,255,0.15); padding: 6px 16px; border-radius: var(--radius-pill); font-family: monospace; font-size: 0.95rem;">
+      Order ID: #{{ order.order_id }} | Txn Ref: {{ order.transaction_ref }}
+    </div>
+  </div>
+
+  <!-- Receipt Invoice Details -->
+  <div style="background: #ffffff; border: 1px solid var(--pk-border); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-sm);">
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--pk-border);">
+      <div>
+        <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--pk-text-muted); font-weight: 700; display: block;">Shipping Destination</span>
+        <p style="font-size: 0.95rem; margin-top: 4px;">{{ order.shipping_address }}</p>
+      </div>
+
+      <div>
+        <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--pk-text-muted); font-weight: 700; display: block;">Payment Details</span>
+        <p style="font-size: 0.95rem; margin-top: 4px;">
+          Method: <strong>{{ (order.payment_method or 'UPI')|upper }}</strong><br>
+          Status: <strong style="color: var(--pk-primary-light);">{{ (order.payment_status or 'completed')|capitalize }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <h3 style="font-size: 1.15rem; margin-bottom: 14px;">Purchased Items (MySQL `order_items`)</h3>
+    <table class="pk-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for itm in items %}
+          <tr>
+            <td>
+              <strong>{{ itm.product_name }}</strong>
+              <span style="font-size: 0.78rem; color: var(--pk-text-muted); display: block;">Product ID: {{ itm.product_id }}</span>
+            </td>
+            <td>₹{{ "%.2f"|format(itm.price|float if itm.price is not none else 0.0) }}</td>
+            <td>{{ itm.quantity }}</td>
+            <td style="font-weight: 700; color: var(--pk-primary);">₹{{ "%.2f"|format(itm.subtotal|float if itm.subtotal is not none else 0.0) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+      <div style="text-align: right;">
+        <span style="font-size: 1.1rem; font-weight: 600; color: var(--pk-text-muted); fears: none;">Total Paid:</span>
+        <span style="font-size: 1.8rem; font-weight: 800; color: var(--pk-primary); margin-left: 12px;">
+          ₹{{ "%.2f"|format(order.total_amount|float if order.total_amount is not none else 0.0) }}
+        </span>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; margin-top: 32px; border-top: 1px solid var(--pk-border); padding-top: 20px;">
+      <a href="{{ url_for('orders.order_history') }}" class="btn-pk-dark">
+        <i class="fa-solid fa-clock-rotate-left"></i> View My Order History
+      </a>
+      <a href="{{ url_for('products.catalog') }}" class="btn-pk-primary">
+        <i class="fa-solid fa-seedling"></i> Continue Browsing
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
